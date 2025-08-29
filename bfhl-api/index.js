@@ -1,83 +1,44 @@
-const express = require("express");
-const bodyParser = require("body-parser");
-const cors = require("cors");
+import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const app = express();
-app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
 
-// Static user details
-const FULL_NAME = "john_doe";
-const DOB = "17091999";
-const EMAIL = "john@xyz.com";
-const ROLL_NUMBER = "ABCD123";
-
-// Helper: alternating caps
-function toAlternatingCaps(str) {
-  return str
-    .split("")
-    .map((ch, i) => (i % 2 === 0 ? ch.toUpperCase() : ch.toLowerCase()))
-    .join("");
-}
-
-// POST /bfhl
-app.post("/bfhl", (req, res) => {
-  try {
-    const inputArray = req.body.data;
-
-    if (!Array.isArray(inputArray)) {
-      return res.status(400).json({
-        is_success: false,
-        message: "'data' must be an array",
-      });
-    }
-
-    let evenNumbers = [];
-    let oddNumbers = [];
-    let alphabets = [];
-    let specialChars = [];
-    let sum = 0;
-
-    inputArray.forEach((item) => {
-      if (!isNaN(item)) {
-        let num = parseInt(item, 10);
-        sum += num;
-        if (num % 2 === 0) evenNumbers.push(item.toString());
-        else oddNumbers.push(item.toString());
-      } else if (/^[a-zA-Z]+$/.test(item)) {
-        alphabets.push(item.toUpperCase());
-      } else {
-        specialChars.push(item);
-      }
-    });
-
-    // Concatenation string: reverse + alternating caps
-    let concatString = toAlternatingCaps(
-      alphabets.join("").split("").reverse().join("")
-    );
-
-    res.status(200).json({
-      is_success: true,
-      user_id: `${FULL_NAME}_${DOB}`,
-      email: EMAIL,
-      roll_number: ROLL_NUMBER,
-      odd_numbers: oddNumbers,
-      even_numbers: evenNumbers,
-      alphabets: alphabets,
-      special_characters: specialChars,
-      sum: sum.toString(),
-      concat_string: concatString,
-    });
-  } catch (error) {
-    res.status(500).json({
-      is_success: false,
-      message: error.message,
-    });
-  }
+// Root route (just for testing)
+app.get("/", (req, res) => {
+  res.send("BFHL API running");
 });
 
-// Test route
-app.get("/", (req, res) => res.send("BFHL API running"));
+// BFHL route
+app.post("/bfhl", (req, res) => {
+  const { data } = req.body;
 
+  const numbers = [];
+  const alphabets = [];
+
+  if (Array.isArray(data)) {
+    data.forEach((item) => {
+      if (!isNaN(item)) {
+        numbers.push(String(item)); // numbers as strings
+      } else if (/^[A-Za-z]$/.test(item)) {
+        alphabets.push(item);
+      }
+    });
+  }
+
+  res.json({
+    is_success: true,
+    user_id: "kanak_29082005", // your name + DOB (example)
+    email: "kanak@example.com", // replace with your email
+    roll_number: "12345",       // replace with your roll no
+    numbers,
+    alphabets,
+  });
+});
+
+// Port for Render
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
